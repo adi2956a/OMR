@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b4acb">
+<title>OMR Checker – Project Sankalp</title>
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--ink:#18202f;--mut:#667089;--pri:#2b4acb;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--line:#e1e5f0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+.top{background:var(--pri);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+.top h1{font-size:18px;margin:0;flex:1}.top small{font-weight:400;opacity:.8;margin-left:6px;font-size:13px}
+.top button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:7px 11px;font-size:15px}
+.wrap{max-width:900px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}
+.card.click{cursor:pointer}.card.click:active{background:#eef1fb}
+.mut{color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:600;cursor:pointer;display:inline-block;text-align:center}
+.btn.sec{background:#e8ecfb;color:var(--pri)}.btn.red{background:#fde8e8;color:var(--bad)}.btn.big{display:block;width:100%;margin:8px 0;padding:16px;font-size:17px}
+.btn.sm{padding:6px 10px;font-size:13px}
+input,select,textarea{font:inherit;border:1px solid #cfd5e6;border-radius:8px;padding:9px;background:#fff;color:var(--ink);width:100%;min-width:0}
+textarea{min-height:110px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+label.f{display:block;margin:8px 0;font-size:13px;color:var(--mut)}label.f input,label.f textarea{margin-top:3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{background:#eceff8;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600}
+.chip.big{background:var(--pri);color:#fff;font-size:15px}.chip.ok{background:#dcfce7;color:#166534}.chip.bad{background:#fee2e2;color:#991b1b}.chip.warn{background:#fef3c7;color:#92400e}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+table.t th{color:var(--mut);font-size:12px;font-weight:600}
+table.t tr.click{cursor:pointer}table.t tr.click:active{background:#eef1fb}
+table.sm td,table.sm th{padding:4px 6px;font-size:13px}
+.modal{position:fixed;inset:0;background:rgba(15,20,40,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.mbox{background:var(--bg);width:100%;max-width:860px;max-height:96vh;overflow:auto;border-radius:16px 16px 0 0}
+.mbox.full{height:96vh}
+@media(min-width:800px){.modal{align-items:center}.mbox{border-radius:16px}}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+.mh button{background:#eef0f7;border:0;border-radius:8px;padding:6px 11px;font-size:16px}
+.pad{padding:12px}.center{text-align:center;padding:40px 12px}
+.tabs{display:flex;gap:4px;margin:8px 0;overflow:auto}
+.tabs button{flex:1;white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 10px;font-size:14px;color:var(--mut)}
+.tabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tools{display:flex;gap:6px;align-items:center;margin:4px 0}.tools button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font-size:15px}
+.sheetbox{overflow:auto;max-height:68vh;border:1px solid var(--line);border-radius:8px;background:#fff;-webkit-overflow-scrolling:touch}
+.sheetbox svg circle[data-q]{cursor:pointer}
+.qrow{display:flex;align-items:center;gap:6px;padding:5px 8px;border-bottom:1px solid #eee}
+.qrow b{width:34px;text-align:right;color:var(--mut);font-size:13px}
+.qrow button{width:44px;height:38px;border:2px solid #c9cfe0;background:#fff;border-radius:50%;font-weight:700;font-size:15px;color:#444}
+.qrow button.on{background:#2b4acb;color:#fff;border-color:#2b4acb}.qrow button.ok{background:#16a34a;border-color:#16a34a;color:#fff}
+.qrow button.bad{background:#dc2626;border-color:#dc2626;color:#fff}.qrow button.nk{background:#374151;border-color:#374151;color:#fff}
+.qrow button.kk{border-color:#16a34a;border-width:3px;color:#16a34a}.qrow button.sp{width:auto;border-radius:10px;padding:0 10px;font-size:13px}
+.sec-h{background:#eef1fb;padding:5px 10px;font-weight:700;font-size:13px;color:var(--pri)}
+canvas.full{width:100%;display:block;border-radius:8px;border:1px solid var(--line)}
+.namecrop{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:6px}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding:8px 0}
+.spin{width:36px;height:36px;border:4px solid #cdd5f3;border-top-color:var(--pri);border-radius:50%;margin:0 auto 12px;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1f2937;color:#fff;padding:10px 16px;border-radius:10px;z-index:50;display:none;max-width:90%;text-align:center}
+details.tune{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0}
+details.tune summary{font-weight:600;cursor:pointer}
+.bar{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--ok)}
+.hard .bar i{background:var(--bad)}
+.promptbox{white-space:pre-wrap;background:#fff;border:1px dashed #aab3d6;border-radius:8px;padding:10px;font-size:13px;max-height:220px;overflow:auto}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block}body{background:#fff}.pb{page-break-after:always}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="printArea"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+//<core>
+const L=['A','B','C','D'];
+// Reference sheet geometry (pixel coordinates of the Project Sankalp sheet photo)
+const OX=150,OY=120,CW=1410,CH=1970;
+const REF=[[205,400],[1502,375],[198,2012],[1497,2022]]; // TL, TR, BL, BR outer black squares
+const COLS=[
+ {a:1,b:45,x0:626.5,px:28.5,y0:485,g:176.2,r:29.5},
+ {a:46,b:90,x0:858.5,px:28.7,y0:453,g:176.6,r:30},
+ {a:91,b:136,x0:1094,px:29.3,y0:447,g:177.75,r:30.2,last:136},
+ {a:137,b:180,x0:1337,px:29,y0:408,g:179,r:30.4,first:4,y1:559}];
+const ROLL={x0:279,dx:28.75,n:9,y0:458,dy:29.2};
+function qpos(q){
+ const c=COLS.find(c=>q>=c.a&&q<=c.b),j=q-c.a,xs=[0,1,2,3].map(i=>c.x0+i*c.px);let y,hdr=false;
+ if(c.first){if(j<c.first){y=c.y0+j*c.r;hdr=j===0}else{const k=j-c.first;y=c.y1+Math.floor(k/5)*c.g+(k%5)*c.r;hdr=k%5===0}}
+ else if(c.last===q){y=c.y0+8*c.g+5*c.r}
+ else{y=c.y0+Math.floor(j/5)*c.g+(j%5)*c.r;hdr=j%5===0}
+ return{xs,y,hdr};
+}
+function solveH(src,dst){
+ const A=[],b=[];
+ for(let i=0;i<4;i++){const[x,y]=src[i],[u,v]=dst[i];
+  A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v);}
+ const n=8;
+ for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;
+  [A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];
+  for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i];}}
+ const h=new Array(n);
+ for(let i=n-1;i>=0;i--){let s=b[i];for(let c=i+1;c<n;c++)s-=A[i][c]*h[c];h[i]=s/A[i][i];}
+ return[...h,1];
+}
+// gray source (sw x sh) -> canonical gray (CW x CH) in reference coordinates
+function warpGray(g,sw,sh,corners){
+ const H=solveH(REF,corners),out=new Uint8ClampedArray(CW*CH);
+ for(let cy=0;cy<CH;cy++){const y=cy+OY;
+  for(let cx=0;cx<CW;cx++){const x=cx+OX,w=H[6]*x+H[7]*y+1,sx=(H[0]*x+H[1]*y+H[2])/w,sy=(H[3]*x+H[4]*y+H[5])/w;
+   if(!(sx>=0&&sy>=0&&sx<sw-1&&sy<sh-1)){out[cy*CW+cx]=255;continue;}
+   const x0=sx|0,y0=sy|0,fx=sx-x0,fy=sy-y0,i=y0*sw+x0;
+   out[cy*CW+cx]=g[i]*(1-fx)*(1-fy)+g[i+1]*fx*(1-fy)+g[i+sw]*(1-fx)*fy+g[i+sw+1]*fx*fy;}}
+ return out;
+}
+function discMean(g,cx,cy,r){
+ let s=0,n=0;const x0=Math.round(cx-r),x1=Math.round(cx+r),y0=Math.round(cy-r),y1=Math.round(cy+r);
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(x<0||y<0||x>=CW||y>=CH)continue;
+  if((x-cx)*(x-cx)+(y-cy)*(y-cy)<=r*r){s+=g[y*CW+x];n++;}}
+ return n?s/n:255;
+}
+function readSheet(g,o){
+ const T=o.sens||45,dx=o.dx||0,dy=o.dy||0,rows=[];
+ for(let q=1;q<=180;q++){const p=qpos(q);
+  const v=p.xs.map(x=>discMean(g,x-OX+dx,p.y-OY+dy,7)),bg=Math.max(...v);rows.push({v,bg});}
+ const bgs=rows.map(r=>r.bg).sort((a,b)=>a-b),pageBg=bgs[bgs.length>>1];
+ const ans=rows.map(r=>{const d=r.v.map(t=>r.bg-t),mx=Math.max(...d);
+  if(r.bg<pageBg-T*1.4)return'M';
+  if(mx<=T)return'';
+  const m=d.map((t,i)=>t>T&&t>=0.55*mx?i:-1).filter(i=>i>=0);
+  return m.length>1?'M':L[m[0]];});
+ let roll='';
+ for(let k=0;k<ROLL.n;k++){const v=[];
+  for(let d=0;d<10;d++)v.push(discMean(g,ROLL.x0+k*ROLL.dx-OX+dx,ROLL.y0+d*ROLL.dy-OY+dy,7));
+  const bg=Math.max(...v),best=v.indexOf(Math.min(...v));if(bg-v[best]>T)roll+=best;}
+ return{ans,roll};
+}
+function detectCornersGray(g,w,h){
+ const I=new Float64Array((w+1)*(h+1));
+ for(let y=0;y<h;y++){let row=0;for(let x=0;x<w;x++){row+=g[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+row;}}
+ const R=Math.max(8,Math.round(w/14)),bin=new Uint8Array(w*h);
+ for(let y=0;y<h;y++){const y0=Math.max(0,y-R),y1=Math.min(h,y+R+1);
+  for(let x=0;x<w;x++){const x0=Math.max(0,x-R),x1=Math.min(w,x+R+1),area=(x1-x0)*(y1-y0);
+   const s=I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0];
+   if(g[y*w+x]<s/area*0.55)bin[y*w+x]=1;}}
+ const seen=new Uint8Array(w*h),st=new Int32Array(w*h),comps=[];
+ for(let i=0;i<w*h;i++){if(!bin[i]||seen[i])continue;
+  let sp=0,minx=w,maxx=0,miny=h,maxy=0,n=0,sx=0,sy=0;st[sp++]=i;seen[i]=1;
+  while(sp){const p=st[--sp],x=p%w,y=(p-x)/w;n++;sx+=x;sy+=y;
+   if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y;
+   if(x>0&&bin[p-1]&&!seen[p-1]){seen[p-1]=1;st[sp++]=p-1;}
+   if(x<w-1&&bin[p+1]&&!seen[p+1]){seen[p+1]=1;st[sp++]=p+1;}
+   if(y>0&&bin[p-w]&&!seen[p-w]){seen[p-w]=1;st[sp++]=p-w;}
+   if(y<h-1&&bin[p+w]&&!seen[p+w]){seen[p+w]=1;st[sp++]=p+w;}}
+  const bw=maxx-minx+1,bh=maxy-miny+1;
+  if(bw<w*0.006||bw>w*0.05||bh<w*0.006||bh>w*0.05)continue;
+  const asp=bw/bh;if(asp<0.6||asp>1.6)continue;
+  if(n/(bw*bh)<0.8)continue;
+  comps.push({x:sx/n,y:sy/n});}
+ if(comps.length<4)return null;
+ const pick=f=>comps.reduce((a,b)=>f(b)>f(a)?b:a);
+ const TL=pick(c=>-(c.x+c.y)),TR=pick(c=>c.x-c.y),BL=pick(c=>c.y-c.x),BR=pick(c=>c.x+c.y);
+ if(new Set([TL,TR,BL,BR]).size<4)return null;
+ const P=[TL,TR,BR,BL];let a=0;
+ for(let i=0;i<4;i++){const p=P[i],q=P[(i+1)%4];a+=p.x*q.y-q.x*p.y;}
+ if(Math.abs(a/2)<w*h*0.2)return null;
+ return[TL,TR,BL,BR].map(p=>[p.x,p.y]);
+}
+function score(f,ans){
+ const R={c:0,w:0,b:0,m:0,marks:0,max:0,sec:f.sections.map(s=>({n:s.n,from:s.from,to:s.to,c:0,w:0,b:0,marks:0,max:0}))};
+ const other={n:'Other',from:0,to:0,c:0,w:0,b:0,marks:0,max:0};
+ for(let q=1;q<=f.nq;q++){const k=f.key[q-1];if(!k||k==='X')continue;
+  const sec=R.sec.find(s=>q>=s.from&&q<=s.to)||other,a=(ans&&ans[q-1])||'';
+  R.max+=f.pc;sec.max+=f.pc;
+  if(k==='*'||a===k){R.c++;sec.c++;R.marks+=f.pc;sec.marks+=f.pc;}
+  else if(a===''||a==='M'){R.b++;sec.b++;if(a==='M')R.m++;}
+  else{R.w++;sec.w++;R.marks-=f.nc;sec.marks-=f.nc;}}
+ if(other.max)R.sec.push(other);
+ return R;
+}
+function parseKey(text,nq){
+ let t=String(text).toUpperCase();
+ t=t.replace(/\b(DROPPED|DROP|CANCELLED|CANCELED|CANCEL|DELETED)\b/g,'X').replace(/\b(BONUS|ALL)\b/g,'*');
+ t=t.replace(/\bQ(?:UESTION)?\.?\s*(?=\d)/g,'');
+ const out=new Array(nq).fill('');let n=0;
+ const map=c=>/[1-4]/.test(c)?L[+c-1]:c;
+ if(!/\d/.test(t)){
+  const m=t.match(/[ABCDX*]/g)||[];
+  m.slice(0,nq).forEach((c,i)=>{out[i]=c;n++;});
+ }else{
+  const re=/(\d{1,3})\s*[\.\):\-–—=>\s]*\(?\s*([ABCDX*](?![A-Z])|[1-4](?!\d))\)?/g;let m;
+  while((m=re.exec(t))){const q=+m[1];if(q>=1&&q<=nq){if(!out[q-1])n++;out[q-1]=map(m[2]);}}
+ }
+ const missing=[];out.forEach((k,i)=>{if(!k)missing.push(i+1);});
+ return{key:out,n,missing};
+}
+//</core>
+
+// ---------- helpers ----------
+const $=(s,e=document)=>e.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const fmt=n=>Math.round(n*100)/100;
+const tick=()=>new Promise(r=>setTimeout(r,40));
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2800);}
+const MS=[];
+function openModal(html,cls){const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="mbox '+(cls||'')+'">'+html+'</div>';document.body.appendChild(m);MS.push(m);return m;}
+function closeModal(m){m=m||MS[MS.length-1];if(!m)return;m.remove();const i=MS.indexOf(m);if(i>=0)MS.splice(i,1);}
+function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+
+// ---------- storage (IndexedDB) ----------
+const DB=(()=>{let db;
+ const open=()=>db?Promise.resolve(db):new Promise((res,rej)=>{const r=indexedDB.open('omr-sankalp',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{db=r.result;res(db);};r.onerror=()=>rej(r.error);});
+ const tx=(m,f)=>open().then(d=>new Promise((res,rej)=>{const t=d.transaction('kv',m),rq=f(t.objectStore('kv'));t.oncomplete=()=>res(rq&&rq.result);t.onerror=()=>rej(t.error);}));
+ return{get:k=>tx('readonly',s=>s.get(k)),set:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k))};})();
+let S={folders:[],settings:{sens:45,dx:0,dy:0,skipAdjust:true}};
+let cur=null,saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>DB.set('state',S).catch(e=>toast('Save failed: '+e)),150);}
+const fcur=()=>S.folders.find(f=>f.id===cur);
+const DEFSEC='Physics 1-45\nChemistry 46-90\nBiology 91-180';
+
+// ---------- digital sheet (SVG) ----------
+const LM=[400,548,694,840,985,1131,1277,1423,1569,1716,1865,2012],RM=[375,528,680,832,981,1131,1279,1427,1576,1725,1874,2022];
+function sheetSVG(d,zoom){
+ const ans=d.ans||[],key=d.key||[],nq=d.nq||180,roll=d.roll||'',mode=d.mode,P=[];
+ P.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+OX+' '+OY+' '+CW+' '+CH+'" style="width:'+(zoom*100)+'%;height:auto;display:block;background:#fff;font-family:Arial,sans-serif">');
+ P.push('<text x="835" y="168" text-anchor="middle" font-size="36" fill="#222">Project Sankalp</text>');
+ ['NAME :','Date :','School name :'].forEach((t,i)=>{P.push('<rect x="190" y="'+(205+i*44)+'" width="1330" height="44" fill="none" stroke="#bbb"/><text x="198" y="'+(233+i*44)+'" font-size="20" fill="#777">'+t+'</text>');});
+ const sq=(x,y)=>P.push('<rect x="'+(x-9)+'" y="'+(y-9)+'" width="18" height="18" fill="#222"/>');
+ LM.forEach(y=>sq(203,y));RM.forEach(y=>sq(1500,y));
+ [[551,398],[784,396],[1018,389],[1258,382],[549,2010],[784,2043],[1020,2048],[1257,2048]].forEach(p=>sq(p[0],p[1]));
+ P.push('<g font-size="13" fill="#999" text-anchor="middle"><text x="320" y="404">Roll No</text><text x="668" y="402">Subject 1</text><text x="668" y="432">Physics</text><text x="900" y="398">Chemistry</text><text x="1138" y="392">Bio</text></g>');
+ for(let k=0;k<ROLL.n;k++){P.push('<rect x="'+(263+k*29)+'" y="414" width="29" height="28" fill="none" stroke="#666"/>');}
+ for(let dgt=0;dgt<10;dgt++){const y=ROLL.y0+dgt*ROLL.dy;P.push('<text x="252" y="'+(y+4)+'" font-size="11" fill="#777" text-anchor="end">'+dgt+'</text>');
+  for(let k=0;k<ROLL.n;k++){const on=roll[k]!==undefined&&roll[k]===String(dgt);
+   P.push('<circle cx="'+(ROLL.x0+k*ROLL.dx)+'" cy="'+y+'" r="11.5" fill="'+(on?'#374151':'#fff')+'" stroke="#555" stroke-width="1.3"/>');}}
+ for(let q=1;q<=180;q++){
+  const p=qpos(q),on=q<=nq,a=ans[q-1]||'',k=key[q-1]||'',op=on?'':' opacity=".3"';
+  P.push('<text x="'+(p.xs[0]-27)+'" y="'+(p.y+4.5)+'" text-anchor="end" font-size="13" fill="#555"'+op+'>'+q+'</text>');
+  if(p.hdr)for(let o=0;o<4;o++)P.push('<text x="'+p.xs[o]+'" y="'+(p.y-26)+'" text-anchor="middle" font-size="10" fill="#999">'+L[o]+'</text>');
+  for(let o=0;o<4;o++){
+   let fill='#fff',stroke='#555',sw=1.3,r=11.5;const Lo=L[o];
+   if(mode==='key'){if(k===Lo){fill='#2b4acb';stroke='#1d3490';}}
+   else{
+    if(k&&k!=='*'&&k!=='X'&&k===Lo&&a!==Lo){stroke='#16a34a';sw=3.5;r=13;}
+    if(a===Lo){fill=(!k||k==='X')?'#374151':(k==='*'||k===Lo)?'#16a34a':'#dc2626';}
+    if(a==='M'){stroke='#d97706';sw=3.2;}
+   }
+   P.push('<circle '+(on?'data-q="'+q+'" data-o="'+Lo+'" ':'')+'cx="'+p.xs[o]+'" cy="'+p.y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"'+op+'/>');
+  }
+  if(on&&(k==='*'||k==='X'))P.push('<text x="'+(p.xs[3]+24)+'" y="'+(p.y+5)+'" font-size="15" fill="'+(k==='*'?'#d97706':'#999')+'">'+(k==='*'?'★':'✕')+'</text>');
+ }
+ P.push('</svg>');return P.join('');
+}
+function listHTML(d){
+ const ans=d.ans||[],key=d.key||[],nq=d.nq,mode=d.mode,secs=d.sections||[];let h='',last=null;
+ for(let q=1;q<=nq;q++){
+  const s=secs.find(s=>q>=s.from&&q<=s.to);
+  if(s&&s!==last){h+='<div class="sec-h">'+esc(s.n)+'</div>';last=s;}
+  const a=ans[q-1]||'',k=key[q-1]||'';
+  h+='<div class="qrow"><b>'+q+'</b>';
+  for(let o=0;o<4;o++){const Lo=L[o];let c='';
+   if(mode==='key'){if(k===Lo)c='on';}
+   else{if(a===Lo)c=(!k||k==='X')?'nk':(k==='*'||k===Lo)?'ok':'bad';else if(k===Lo&&a!=='')c='kk';else if(k===Lo&&a==='')c='kk';}
+   h+='<button class="'+c+'" data-q="'+q+'" data-o="'+Lo+'">'+Lo+'</button>';}
+  if(mode==='key')h+='<button class="sp" data-q="'+q+'" data-o="SP">'+(k==='*'?'★ bonus':k==='X'?'✕ drop':'·')+'</button>';
+  else if(a==='M')h+='<span class="chip warn">multi</span>';
+  h+='</div>';
+ }
+ return h;
+}
+function sheetView(el,o){
+ let zoom=1,list=false;
+ const draw=()=>{
+  const old=el.querySelector('.sheetbox'),st=old?[old.scrollLeft,old.scrollTop]:[0,0],d=o.get();
+  el.innerHTML='<div class="tools"><button data-v="z-">−</button><span>'+zoom+'×</span><button data-v="z+">+</button><button data-v="lt">'+(list?'Sheet view':'List view')+'</button><span class="mut">'+(list?'':'zoom in, then tap bubbles')+'</span></div><div class="sheetbox">'+(list?listHTML(d):sheetSVG(d,zoom))+'</div>';
+  const nb=el.querySelector('.sheetbox');nb.scrollLeft=st[0];nb.scrollTop=st[1];};
+ el.onclick=e=>{
+  const v=e.target.closest('[data-v]');
+  if(v){const t=v.dataset.v;if(t==='z+')zoom=Math.min(4,zoom+.5);if(t==='z-')zoom=Math.max(1,zoom-.5);if(t==='lt')list=!list;draw();return;}
+  const c=e.target.closest('[data-q]');if(c){o.pick(+c.dataset.q,c.dataset.o);draw();}};
+ draw();return{draw};
+}
+
+// ---------- image loading / processing ----------
+async function fileToCanvas(file){
+ let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'});}catch(e){bmp=await createImageBitmap(file);}
+ const sc=Math.min(1,2400/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+ c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+ c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c;
+}
+function rotateCanvas(c){const r=document.createElement('canvas');r.width=c.height;r.height=c.width;const x=r.getContext('2d');x.translate(r.width,0);x.rotate(Math.PI/2);x.drawImage(c,0,0);return r;}
+function grayOf(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,g=new Uint8ClampedArray(w*h);
+ for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;return g;}
+function detectCorners(c){
+ const sc=Math.min(1,1000/c.width),w=Math.round(c.width*sc),h=Math.round(c.height*sc),t=document.createElement('canvas');
+ t.width=w;t.height=h;t.getContext('2d').drawImage(c,0,0,w,h);
+ const r=detectCornersGray(grayOf(t),w,h);return r?r.map(p=>[p[0]/sc,p[1]/sc]):null;
+}
+function grayToCanvas(g,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h);
+ for(let i=0,j=0;i<g.length;i++,j+=4){im.data[j]=im.data[j+1]=im.data[j+2]=g[i];im.data[j+3]=255;}x.putImageData(im,0,0);return c;}
+function regionCanvas(g,x,y,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const cx=c.getContext('2d'),im=cx.createImageData(w,h);
+ for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){const v=g[(y-OY+yy)*CW+(x-OX+xx)],j=(yy*w+xx)*4;im.data[j]=im.data[j+1]=im.data[j+2]=v;im.data[j+3]=255;}cx.putImageData(im,0,0);return c;}
+
+// ---------- scan flow ----------
+let SC=null;
+const scBox=()=>SC.m.querySelector('.mbox');
+function busy(msg){scBox().innerHTML='<div class="center"><div class="spin"></div><p>'+esc(msg)+'</p></div>';}
+function startScan(opts){
+ if(!opts.key&&!fcur()){return;}
+ SC={opts,queue:[],m:openModal('','full')};scanPick();
+}
+function scanPick(msg){
+ const key=SC.opts.key;
+ scBox().innerHTML='<div class="mh"><b>'+(key?'Scan answer-key sheet':'Scan student sheets')+'</b><button data-act="scanClose">✕</button></div><div class="pad">'
+ +(msg?'<div class="card" style="background:#dcfce7">'+esc(msg)+'</div>':'')
+ +'<p class="mut">Put the sheet flat in good light. All 4 outer black corner squares must be visible. Hold the phone straight above the sheet.</p>'
+ +'<label class="btn big">📷 Take photo<input type="file" accept="image/*" capture="environment" hidden id="fCam"></label>'
+ +'<label class="btn sec big">🖼 Upload image(s) from gallery<input type="file" accept="image/*" '+(key?'':'multiple ')+'hidden id="fUp"></label>'
+ +'<label class="mut" style="display:block;margin-top:10px"><input type="checkbox" id="skipAdj" style="width:auto" '+(S.settings.skipAdjust?'checked':'')+'> Skip corner check when corners are auto-detected</label>'
+ +'<div class="row"><button class="btn red sec" data-act="scanClose">Done</button></div></div>';
+ const h=e=>{S.settings.skipAdjust=$('#skipAdj',scBox()).checked;save();SC.queue.push(...e.target.files);e.target.value='';scanNext();};
+ $('#fCam',scBox()).onchange=h;$('#fUp',scBox()).onchange=h;
+}
+async function scanNext(){
+ if(!SC.queue.length)return scanPick();
+ const file=SC.queue.shift();busy('Loading image…');await tick();
+ try{SC.canvas=await fileToCanvas(file);}catch(e){toast('Could not open that image');return scanNext();}
+ busy('Finding sheet corners…');await tick();
+ SC.corners=detectCorners(SC.canvas);
+ if(SC.corners&&S.settings.skipAdjust)return scanRead();
+ scanAdjust();
+}
+function defCorners(c){const w=c.width,h=c.height;return[[w*.12,h*.1],[w*.88,h*.1],[w*.12,h*.9],[w*.88,h*.9]];}
+function scanAdjust(){
+ const c=SC.canvas;let P=(SC.corners||defCorners(c)).map(p=>p.slice());
+ scBox().innerHTML='<div class="mh"><b>Check corners</b><button data-act="scanClose">✕</button></div><div class="pad">'
+ +'<p class="mut">'+(SC.corners?'Corners auto-detected.':'Could not auto-detect.')+' Drag the 4 red dots onto the 4 outer black squares (top-left, top-right, bottom-left, bottom-right).</p>'
+ +'<canvas id="adj" class="full" style="touch-action:none"></canvas>'
+ +'<div class="row sticky"><button class="btn sec" id="aRot">⟳ Rotate</button><button class="btn sec" id="aAuto">Auto</button><button class="btn" id="aGo">Read sheet →</button></div></div>';
+ const cv=$('#adj',scBox());cv.width=c.width;cv.height=c.height;const ctx=cv.getContext('2d'),R=c.width/40;
+ const draw=()=>{ctx.drawImage(c,0,0);ctx.lineWidth=R/6;ctx.strokeStyle='#f43f5e';ctx.beginPath();
+  [0,1,3,2].forEach((i,k)=>k?ctx.lineTo(P[i][0],P[i][1]):ctx.moveTo(P[i][0],P[i][1]));ctx.closePath();ctx.stroke();
+  P.forEach(p=>{ctx.fillStyle='rgba(244,63,94,.8)';ctx.beginPath();ctx.arc(p[0],p[1],R/2,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=R/10;ctx.stroke();});};
+ let drag=-1;const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height];};
+ cv.onpointerdown=e=>{const q=pt(e);let b=-1,bd=R*3;P.forEach((p,i)=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<bd){bd=d;b=i;}});if(b>=0){drag=b;cv.setPointerCapture(e.pointerId);e.preventDefault();}};
+ cv.onpointermove=e=>{if(drag<0)return;P[drag]=pt(e);draw();};
+ cv.onpointerup=cv.onpointercancel=()=>{drag=-1;};
+ $('#aRot',scBox()).onclick=()=>{SC.canvas=rotateCanvas(SC.canvas);SC.corners=detectCorners(SC.canvas);scanAdjust();};
+ $('#aAuto',scBox()).onclick=()=>{SC.corners=detectCorners(SC.canvas);if(!SC.corners)toast('Auto-detect failed, drag the dots');scanAdjust();};
+ $('#aGo',scBox()).onclick=()=>{SC.corners=P;scanRead();};
+ draw();
+}
+async function scanRead(){
+ busy('Reading bubbles…');await tick();
+ const c=SC.canvas;SC.g=warpGray(grayOf(c),c.width,c.height,SC.corners);
+ SC.res=readSheet(SC.g,S.settings);SC.tab='sheet';scanReview();
+}
+function scanStat(){
+ const f=fcur(),a=SC.res.ans.slice(0,f.nq),blank=a.filter(x=>!x).length,multi=a.filter(x=>x==='M').length;
+ let h='<span class="chip">answered '+(f.nq-blank-multi)+'/'+f.nq+'</span>';
+ if(multi)h+='<span class="chip warn">multi-marked '+multi+'</span>';
+ if(blank>f.nq*0.5)h+='<span class="chip bad">many blank – check alignment</span>';
+ if(!SC.opts.key){const r=score(f,SC.res.ans);if(r.max)h+='<span class="chip big">'+fmt(r.marks)+' / '+fmt(r.max)+'</span><span class="chip ok">✔ '+r.c+'</span><span class="chip bad">✘ '+r.w+'</span>';}
+ $('#rStat',scBox()).innerHTML=h;
+}
+function scanBody(){
+ const f=fcur(),b=$('#rBody',scBox());
+ if(SC.tab==='sheet'){
+  SC.view=sheetView(b,{get:()=>({mode:SC.opts.key?'key':'student',ans:SC.res.ans,key:f.key,nq:f.nq,roll:SC.opts.key?'':($('#rRoll',scBox()).value||''),sections:f.sections}),
+   pick:(q,o)=>{if(o==='SP')return;SC.res.ans[q-1]=SC.res.ans[q-1]===o?'':o;scanStat();}});
+ }else{
+  const c=grayToCanvas(SC.g,CW,CH),x=c.getContext('2d');x.lineWidth=2;
+  for(let q=1;q<=180;q++){const p=qpos(q),a=SC.res.ans[q-1];
+   p.xs.forEach((px,o)=>{x.strokeStyle=(a===L[o]||a==='M')?'#e11d48':'rgba(37,99,235,.75)';x.lineWidth=(a===L[o])?4:1.5;x.beginPath();x.arc(px-OX+(S.settings.dx||0),p.y-OY+(S.settings.dy||0),9,0,7);x.stroke();});}
+  for(let k=0;k<ROLL.n;k++)for(let d=0;d<10;d++){x.strokeStyle='rgba(37,99,235,.75)';x.lineWidth=1.5;x.beginPath();x.arc(ROLL.x0+k*ROLL.dx-OX+(S.settings.dx||0),ROLL.y0+d*ROLL.dy-OY+(S.settings.dy||0),9,0,7);x.stroke();}
+  c.className='full';b.innerHTML='<p class="mut">Blue circles must sit exactly on the printed bubbles. If they are shifted, go back and fix the corners, or use Fine-tune (shift X/Y).</p>';b.appendChild(c);
+ }
+}
+function scanReview(){
+ const f=fcur(),key=SC.opts.key;
+ scBox().innerHTML='<div class="mh"><b>'+(key?'Answer key read':'Review sheet')+'</b><button data-act="scanClose">✕</button></div><div class="pad">'
+ +(key?'':'<div class="mut">Sheet header (read the name from here):</div><canvas id="nameCrop" class="namecrop"></canvas><div class="g2"><input id="rRoll" placeholder="Roll no" inputmode="numeric" value="'+esc(SC.res.roll)+'"><input id="rName" placeholder="Student name"></div>')
+ +'<div id="rStat" class="chips"></div>'
+ +'<details class="tune"><summary>Fine-tune reading</summary>'
+ +'<label class="f">Mark sensitivity (lower = detects lighter marks): <b id="vS">'+S.settings.sens+'</b><input type="range" id="tS" min="15" max="90" value="'+S.settings.sens+'"></label>'
+ +'<label class="f">Shift X: <b id="vX">'+(S.settings.dx||0)+'</b><input type="range" id="tX" min="-12" max="12" step="1" value="'+(S.settings.dx||0)+'"></label>'
+ +'<label class="f">Shift Y: <b id="vY">'+(S.settings.dy||0)+'</b><input type="range" id="tY" min="-12" max="12" step="1" value="'+(S.settings.dy||0)+'"></label></details>'
+ +'<div class="tabs" id="rTabs"><button data-t="sheet" class="on">Digital sheet</button><button data-t="photo">Alignment check</button></div><div id="rBody"></div>'
+ +'<div class="row sticky"><button class="btn sec" id="rBack">← Corners</button><button class="btn" id="rSave">'+(key?'Use as answer key':'Save & next')+'</button></div></div>';
+ const b=scBox();
+ if(!key)b.querySelector('#nameCrop').replaceWith(Object.assign(regionCanvas(SC.g,185,195,1340,150),{id:'nameCrop',className:'namecrop'}));
+ $('#rTabs',b).onclick=e=>{const t=e.target.closest('[data-t]');if(!t)return;SC.tab=t.dataset.t;[...$('#rTabs',b).children].forEach(x=>x.classList.toggle('on',x===t));scanBody();};
+ const rr=()=>{S.settings.sens=+$('#tS',b).value;S.settings.dx=+$('#tX',b).value;S.settings.dy=+$('#tY',b).value;
+  $('#vS',b).textContent=S.settings.sens;$('#vX',b).textContent=S.settings.dx;$('#vY',b).textContent=S.settings.dy;save();
+  const r=readSheet(SC.g,S.settings);SC.res.ans=r.ans;if(!key&&!$('#rRoll',b).dataset.edited)$('#rRoll',b).value=r.roll;scanStat();scanBody();};
+ ['tS','tX','tY'].forEach(id=>$('#'+id,b).onchange=rr);
+ if(!key)$('#rRoll',b).oninput=e=>{e.target.dataset.edited=1;if(SC.view)SC.view.draw();};
+ $('#rBack',b).onclick=()=>scanAdjust();
+ $('#rSave',b).onclick=()=>scanSave();
+ scanStat();scanBody();
+}
+async function scanSave(){
+ const f=fcur(),b=scBox();
+ if(SC.opts.key){
+  f.key=f.key.map((k,i)=>i<f.nq?(SC.res.ans[i]==='M'?'':SC.res.ans[i]||k):k);save();
+  toast('Answer key updated');closeModal(SC.m);const fn=SC.opts.onKey;SC=null;if(fn)fn();return;}
+ const roll=$('#rRoll',b).value.trim(),name=$('#rName',b).value.trim();
+ const dup=roll&&f.students.find(s=>s.roll===roll);
+ if(dup&&!confirm('Roll '+roll+' already exists ('+(dup.name||'no name')+'). Save anyway?'))return;
+ const id=uid(),cv=grayToCanvas(SC.g,CW,CH),blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.6));
+ try{await DB.set('img:'+id,blob);}catch(e){toast('Could not store image');}
+ f.students.push({id,name,roll,answers:SC.res.ans.slice(),ts:Date.now()});save();render();
+ const r=score(f,SC.res.ans);scanPick('Saved '+(name||roll||'student')+' – '+fmt(r.marks)+'/'+fmt(r.max)+'. Scan next sheet:');
+ if(SC.queue.length)scanNext();
+}
+const acts={};
+acts.scanClose=()=>{if(SC){closeModal(SC.m);SC=null;render();}};
+
+// ---------- folder form ----------
+function parseSections(t,nq){const r=[];String(t).split('\n').forEach(l=>{const m=l.trim().match(/^(.+?)\s+(\d+)\s*(?:-|–|to)\s*(\d+)$/i);if(m)r.push({n:m[1].trim(),from:+m[2],to:Math.min(+m[3],180)});});return r;}
+function folderForm(f){
+ const isNew=!f;f=f||{cls:'',subject:'',pc:4,nc:1,nq:180,sections:parseSections(DEFSEC)};
+ const m=openModal('<div class="mh"><b>'+(isNew?'New folder':'Edit folder')+'</b><button data-act="closeModal">✕</button></div><div class="pad">'
+ +'<label class="f">Class<input id="fCls" placeholder="e.g. 11th A" value="'+esc(f.cls)+'"></label>'
+ +'<label class="f">Subject / Test name<input id="fSub" placeholder="e.g. Unit Test 1 – PCB" value="'+esc(f.subject)+'"></label>'
+ +'<div class="g3"><label class="f">Marks per correct<input id="fPc" type="number" step="0.25" value="'+f.pc+'"></label>'
+ +'<label class="f">Negative per wrong<input id="fNc" type="number" step="0.25" min="0" value="'+f.nc+'"></label>'
+ +'<label class="f">No. of questions<input id="fNq" type="number" min="1" max="180" value="'+f.nq+'"></label></div>'
+ +'<p class="mut" style="margin:0">Negative marking: enter 0 for none, 1 for −1 per wrong answer, 0.25 for −¼ etc. Blank and multi-marked answers get 0.</p>'
+ +'<label class="f">Subjects (one per line: name from-to)<textarea id="fSec">'+esc(f.sections.map(s=>s.n+' '+s.from+'-'+s.to).join('\n'))+'</textarea></label>'
+ +'<div class="row sticky"><button class="btn" id="fSave">'+(isNew?'Create & set answer key →':'Save')+'</button>'+(isNew?'':'<button class="btn red sec" id="fDel">Delete folder</button>')+'</div></div>','full');
+ $('#fSave',m).onclick=()=>{
+  const cls=$('#fCls',m).value.trim(),sub=$('#fSub',m).value.trim();
+  if(!cls||!sub)return toast('Enter class and subject');
+  const nq=Math.max(1,Math.min(180,+$('#fNq',m).value||180)),sec=parseSections($('#fSec',m).value,nq);
+  const o={cls,subject:sub,pc:+$('#fPc',m).value||0,nc:Math.abs(+$('#fNc',m).value||0),nq,sections:sec};
+  if(isNew){Object.assign(o,{id:uid(),key:new Array(180).fill(''),students:[],created:Date.now()});S.folders.push(o);cur=o.id;}
+  else Object.assign(f,o);
+  save();closeModal(m);render();if(isNew)keyModal();};
+ if(!isNew)$('#fDel',m).onclick=async()=>{if(!confirm('Delete this folder and all its students?'))return;
+  for(const s of f.students)DB.del('img:'+s.id).catch(()=>{});S.folders=S.folders.filter(x=>x!==f);cur=null;save();closeModal(m);render();};
+}
+
+// ---------- answer key ----------
+function aiPrompt(f){
+ return 'I will give you an answer key (image / PDF / text). Convert it into EXACTLY this format, one answer per line, and output nothing else (no explanation, no table):\n\n1:A\n2:C\n3:B\n...\n\nRules:\n- Question numbers 1 to '+f.nq+'. Sections: '+f.sections.map(s=>s.n+' Q'+s.from+'-'+s.to).join(', ')+'.\n- Options must be only A, B, C or D (convert 1/2/3/4 or (a)/(b)/(c)/(d) to A/B/C/D).\n- If a question is dropped / cancelled, write X (e.g. 17:X).\n- If a question is bonus (every option accepted), write * (e.g. 22:*).\n- If an answer is unreadable, skip that question number.';
+}
+function keyModal(){
+ const f=fcur();let tab='sheet',view=null;
+ const m=openModal('<div class="mh"><b>Answer key · '+esc(f.cls)+' · '+esc(f.subject)+'</b><button data-act="closeModal">✕</button></div><div class="pad">'
+ +'<div id="kCount" class="chips"></div>'
+ +'<div class="tabs" id="kTabs"><button data-t="sheet" class="on">Tap on sheet</button><button data-t="text">Paste text</button><button data-t="ai">AI convert</button><button data-t="scan">Scan key sheet</button></div>'
+ +'<div id="kBody"></div><div class="row sticky"><button class="btn red sec" id="kClear">Clear all</button><button class="btn" data-act="closeModal">Done</button></div></div>','full');
+ const count=()=>{const n=f.key.slice(0,f.nq).filter(k=>k).length;$('#kCount',m).innerHTML='<span class="chip '+(n===f.nq?'ok':'warn')+'">'+n+' / '+f.nq+' answers set</span>';};
+ const applyText=(ta,msg)=>{const r=parseKey(ta.value,f.nq);if(!r.n){msg.innerHTML='<span class="chip bad">No answers found. Use lines like 1:A</span>';return;}
+  r.key.forEach((k,i)=>{if(k)f.key[i]=k;});save();count();
+  msg.innerHTML='<span class="chip ok">Applied '+r.n+' answers</span>'+(r.missing.length?'<span class="chip warn">Missing: '+r.missing.slice(0,25).join(', ')+(r.missing.length>25?' …':'')+'</span>':'');};
+ const body=()=>{const b=$('#kBody',m);
+  if(tab==='sheet'){view=sheetView(b,{get:()=>({mode:'key',key:f.key,nq:f.nq,sections:f.sections}),
+    pick:(q,o)=>{const cur=f.key[q-1]||'';if(o==='SP')f.key[q-1]=cur==='*'?'X':cur==='X'?'':'*';else f.key[q-1]=cur===o?'':o;save();count();}});}
+  else if(tab==='text'){b.innerHTML='<p class="mut">Paste your answer key in any common style: <code>1-A 2-C 3-B</code>, <code>1) b</code>, <code>Q4: D</code>, one per line, or just <code>ABCDABBC…</code> in order.</p><textarea id="kTxt" placeholder="1-A&#10;2-C&#10;3-B"></textarea><div class="row"><button class="btn" id="kApply">Apply to key</button></div><div id="kMsg" class="chips"></div>';
+   $('#kApply',b).onclick=()=>applyText($('#kTxt',b),$('#kMsg',b));}
+  else if(tab==='ai'){b.innerHTML='<p class="mut"><b>1.</b> Copy this prompt. <b>2.</b> Open ChatGPT / Claude / Gemini, paste it and attach your answer key (photo, PDF or text). <b>3.</b> Paste the AI reply below and tap Apply.</p><div class="promptbox" id="kPrompt"></div><div class="row"><button class="btn sec" id="kCopy">Copy prompt</button></div><textarea id="kTxt" placeholder="Paste the AI reply here…"></textarea><div class="row"><button class="btn" id="kApply">Apply to key</button></div><div id="kMsg" class="chips"></div>';
+   $('#kPrompt',b).textContent=aiPrompt(f);
+   $('#kCopy',b).onclick=async()=>{try{await navigator.clipboard.writeText(aiPrompt(f));toast('Prompt copied');}catch(e){const r=document.createRange();r.selectNodeContents($('#kPrompt',b));getSelection().removeAllRanges();getSelection().addRange(r);toast('Select & copy the prompt');}};
+   $('#kApply',b).onclick=()=>applyText($('#kTxt',b),$('#kMsg',b));}
+  else{b.innerHTML='<p class="mut">Mark the correct answers on a blank copy of the same OMR sheet, then photograph it. The app reads it and fills the key.</p><button class="btn big" id="kScan">📷 Scan / upload key sheet</button>';
+   $('#kScan',b).onclick=()=>startScan({key:true,onKey:()=>{count();body();}});}};
+ $('#kTabs',m).onclick=e=>{const t=e.target.closest('[data-t]');if(!t)return;tab=t.dataset.t;[...$('#kTabs',m).children].forEach(x=>x.classList.toggle('on',x===t));body();};
+ $('#kClear',m).onclick=()=>{if(!confirm('Clear the whole answer key?'))return;f.key=new Array(180).fill('');save();count();body();};
+ count();body();
+ const mo=new MutationObserver(()=>{if(!document.body.contains(m)){mo.disconnect();render();}});mo.observe(document.body,{childList:true});
+}
+
+// ---------- student view ----------
+function summaryHTML(f,s){
+ const r=score(f,s.answers);
+ return '<div class="chips"><span class="chip big">'+fmt(r.marks)+' / '+fmt(r.max)+'</span><span class="chip ok">✔ '+r.c+'</span><span class="chip bad">✘ '+r.w+'</span><span class="chip">– '+r.b+'</span>'+(r.m?'<span class="chip warn">multi '+r.m+'</span>':'')+'</div>'
+ +'<table class="t sm"><tr><th>Section</th><th>✔</th><th>✘</th><th>–</th><th>Marks</th></tr>'+r.sec.map(x=>'<tr><td>'+esc(x.n)+'</td><td>'+x.c+'</td><td>'+x.w+'</td><td>'+x.b+'</td><td>'+fmt(x.marks)+'/'+fmt(x.max)+'</td></tr>').join('')+'</table>';
+}
+function studentModal(sid){
+ const f=fcur(),s=f.students.find(x=>x.id===sid);if(!s)return;let tab='sheet',url=null;
+ const m=openModal('<div class="mh"><b>'+esc(s.name||'Student')+(s.roll?' · '+esc(s.roll):'')+'</b><button data-act="closeModal">✕</button></div><div class="pad">'
+ +'<div class="g2"><input id="sRoll" placeholder="Roll no" value="'+esc(s.roll)+'"><input id="sName" placeholder="Name" value="'+esc(s.name)+'"></div>'
+ +'<div id="sSum"></div><div class="tabs" id="sTabs"><button data-t="sheet" class="on">Checked sheet</button><button data-t="photo">Scanned photo</button></div><div id="sBody"></div>'
+ +'<div class="row"><button class="btn sec" id="sPrint">🖨 Report card</button><button class="btn red sec" id="sDel">Delete</button></div>'
+ +'<p class="mut">Green = correct, red = wrong, green ring = right answer. Tap a bubble to fix a misread.</p></div>','full');
+ const sum=()=>{$('#sSum',m).innerHTML=summaryHTML(f,s);};
+ const body=()=>{const b=$('#sBody',m);
+  if(tab==='sheet')sheetView(b,{get:()=>({mode:'student',ans:s.answers,key:f.key,nq:f.nq,roll:s.roll,sections:f.sections}),pick:(q,o)=>{if(o==='SP')return;s.answers[q-1]=s.answers[q-1]===o?'':o;save();sum();}});
+  else{b.innerHTML='<p class="mut">Loading…</p>';DB.get('img:'+s.id).then(bl=>{if(!bl){b.innerHTML='<p class="mut">No image stored.</p>';return;}if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(bl);b.innerHTML='<img src="'+url+'" style="width:100%;border-radius:8px">';});}};
+ $('#sTabs',m).onclick=e=>{const t=e.target.closest('[data-t]');if(!t)return;tab=t.dataset.t;[...$('#sTabs',m).children].forEach(x=>x.classList.toggle('on',x===t));body();};
+ $('#sRoll',m).onchange=e=>{s.roll=e.target.value.trim();save();};
+ $('#sName',m).onchange=e=>{s.name=e.target.value.trim();save();};
+ $('#sPrint',m).onclick=()=>printCard(f,s);
+ $('#sDel',m).onclick=()=>{if(!confirm('Delete this student?'))return;f.students=f.students.filter(x=>x!==s);DB.del('img:'+s.id).catch(()=>{});save();closeModal(m);render();};
+ sum();body();
+ const mo=new MutationObserver(()=>{if(!document.body.contains(m)){mo.disconnect();render();}});mo.observe(document.body,{childList:true});
+}
+
+// ---------- results / export / print ----------
+function ranked(f){
+ const a=f.students.map(s=>({s,r:score(f,s.answers)})).sort((x,y)=>y.r.marks-x.r.marks||y.r.c-x.r.c);
+ let rk=0,prev=null;a.forEach((x,i)=>{if(!prev||x.r.marks!==prev.marks)rk=i+1;prev=x.r;x.rank=rk;});return a;
+}
+const csvCell=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+function exportCSV(f){
+ const rs=ranked(f),secN=f.sections.map(s=>s.n);
+ const head=['Rank','Roll','Name',...secN,'Total','Max','Correct','Wrong','Blank','Percent'];
+ for(let q=1;q<=f.nq;q++)head.push('Q'+q);
+ const rows=[head];
+ rs.forEach(x=>{const r=x.r;rows.push([x.rank,x.s.roll,x.s.name,...f.sections.map(s=>{const z=r.sec.find(k=>k.n===s.n);return z?fmt(z.marks):'';}),fmt(r.marks),fmt(r.max),r.c,r.w,r.b,r.max?fmt(r.marks/r.max*100):'',...x.s.answers.slice(0,f.nq).map(a=>a==='M'?'MULTI':a)]);});
+ rows.push([]);rows.push(['','','KEY',...f.sections.map(()=>''),'','','','','','',...f.key.slice(0,f.nq)]);
+ dl((f.cls+'_'+f.subject).replace(/[^\w\-]+/g,'_')+'_results.csv',new Blob(['\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\n')],{type:'text/csv'}));
+}
+function doPrint(html){$('#printArea').innerHTML=html;setTimeout(()=>window.print(),100);}
+function printResults(f){
+ const rs=ranked(f);
+ doPrint('<h2 style="font-family:sans-serif">'+esc(f.cls)+' – '+esc(f.subject)+'</h2><p style="font-family:sans-serif">Marking: +'+f.pc+' / −'+f.nc+' · Students: '+rs.length+'</p><table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;font-family:sans-serif;font-size:13px;width:100%"><tr><th>Rank</th><th>Roll</th><th>Name</th>'+f.sections.map(s=>'<th>'+esc(s.n)+'</th>').join('')+'<th>Total</th><th>✔</th><th>✘</th><th>–</th></tr>'
+ +rs.map(x=>'<tr><td>'+x.rank+'</td><td>'+esc(x.s.roll)+'</td><td>'+esc(x.s.name)+'</td>'+f.sections.map(s=>{const z=x.r.sec.find(k=>k.n===s.n);return'<td>'+(z?fmt(z.marks):'')+'</td>';}).join('')+'<td><b>'+fmt(x.r.marks)+'/'+fmt(x.r.max)+'</b></td><td>'+x.r.c+'</td><td>'+x.r.w+'</td><td>'+x.r.b+'</td></tr>').join('')+'</table>');
+}
+function printCard(f,s){
+ const r=score(f,s.answers),wrong=[];
+ for(let q=1;q<=f.nq;q++){const k=f.key[q-1],a=s.answers[q-1]||'';if(k&&k!=='X'&&k!=='*'&&a!==k)wrong.push('Q'+q+': '+(a==='M'?'multi':a||'–')+' → '+k);}
+ doPrint('<div style="font-family:sans-serif"><h2>Project Sankalp – Report card</h2><p><b>Name:</b> '+esc(s.name)+' &nbsp; <b>Roll:</b> '+esc(s.roll)+'<br><b>Class:</b> '+esc(f.cls)+' &nbsp; <b>Test:</b> '+esc(f.subject)+'</p><h3>Score: '+fmt(r.marks)+' / '+fmt(r.max)+'</h3><p>Correct '+r.c+' · Wrong '+r.w+' · Not attempted '+r.b+' · Marking +'+f.pc+' / −'+f.nc+'</p><table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse"><tr><th>Subject</th><th>Correct</th><th>Wrong</th><th>Blank</th><th>Marks</th></tr>'+r.sec.map(x=>'<tr><td>'+esc(x.n)+'</td><td>'+x.c+'</td><td>'+x.w+'</td><td>'+x.b+'</td><td>'+fmt(x.marks)+'/'+fmt(x.max)+'</td></tr>').join('')+'</table><h3>Mistakes (your answer → correct)</h3><p style="font-size:13px;line-height:1.7">'+(wrong.join(' &nbsp;|&nbsp; ')||'None 🎉')+'</p></div>');
+}
+function analysisModal(f){
+ let rows='';const n=f.students.length;
+ for(let q=1;q<=f.nq;q++){const k=f.key[q-1];if(!k||k==='X')continue;
+  const c={A:0,B:0,C:0,D:0,'':0,M:0};f.students.forEach(s=>c[s.answers[q-1]||'']++);
+  const pct=n?Math.round((k==='*'?n:c[k])/n*100):0;
+  rows+='<tr class="'+(pct<35&&n?'hard':'')+'"><td>'+q+'</td><td>'+(k==='*'?'★':k)+'</td><td><div class="bar"><i style="width:'+pct+'%"></i></div></td><td>'+pct+'%</td><td class="mut">'+L.map(l=>l+':'+c[l]).join(' ')+' –:'+(c['']+c.M)+'</td></tr>';}
+ openModal('<div class="mh"><b>Question analysis</b><button data-act="closeModal">✕</button></div><div class="pad"><p class="mut">Red bars = hard questions (under 35% correct). '+n+' students.</p><table class="t sm"><tr><th>Q</th><th>Key</th><th>% correct</th><th></th><th>Choices</th></tr>'+(rows||'<tr><td colspan="5">Set the answer key and scan sheets first.</td></tr>')+'</table></div>','full');
+}
+
+// ---------- backup ----------
+async function backup(){
+ const withImg=confirm('Include scanned sheet images in the backup?\nOK = yes (bigger file), Cancel = results only.');
+ const out={app:'omr-sankalp',v:1,S,img:{}};
+ if(withImg){for(const f of S.folders)for(const s of f.students){const bl=await DB.get('img:'+s.id);if(bl)out.img[s.id]=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(bl);});}}
+ dl('omr-backup-'+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify(out)],{type:'application/json'}));
+}
+async function restore(file){
+ try{const o=JSON.parse(await file.text());if(o.app!=='omr-sankalp')throw 0;
+  if(!confirm('Replace all current data with this backup?'))return;
+  S=Object.assign({settings:{sens:45,dx:0,dy:0,skipAdjust:true}},o.S);
+  for(const id in o.img){const bl=await (await fetch(o.img[id])).blob();await DB.set('img:'+id,bl);}
+  await DB.set('state',S);cur=null;render();toast('Backup restored');}
+ catch(e){toast('Not a valid backup file');}
+}
+
+// ---------- screens ----------
+const app=$('#app');
+function folderCard(f){
+ const keyed=f.key.slice(0,f.nq).filter(k=>k).length,st=f.students;
+ const avg=st.length?fmt(st.reduce((a,s)=>a+score(f,s.answers).marks,0)/st.length):'–';
+ return '<div class="card click" data-act="openFolder" data-id="'+f.id+'"><b>'+esc(f.cls)+' · '+esc(f.subject)+'</b><div class="mut">'+st.length+' students · key '+keyed+'/'+f.nq+' · average '+avg+' · +'+f.pc+' / −'+f.nc+'</div></div>';
+}
+function renderHome(){
+ app.innerHTML='<header class="top"><h1>OMR Checker<small>Project Sankalp</small></h1></header><main class="wrap">'
+ +'<div class="row"><button class="btn" data-act="newFolder">+ New class / subject folder</button></div>'
+ +(S.folders.length?S.folders.map(folderCard).join(''):'<div class="card mut">No folders yet. Tap “New folder”: enter class + subject, set marking (+ / −), set the answer key, then scan each student’s sheet.</div>')
+ +'<div class="card"><b>Your data</b><p class="mut">Everything is stored only in this browser on this device (nothing is uploaded). Clearing browser data erases it, so take a backup regularly.</p><div class="row"><button class="btn sec sm" data-act="backup">⬇ Backup</button><label class="btn sec sm">⬆ Restore<input type="file" accept=".json" hidden id="rest"></label></div></div></main>';
+ const r=$('#rest');if(r)r.onchange=e=>{if(e.target.files[0])restore(e.target.files[0]);e.target.value='';};
+}
+function renderFolder(){
+ const f=fcur(),rs=ranked(f),keyed=f.key.slice(0,f.nq).filter(k=>k).length;
+ const avg=rs.length?fmt(rs.reduce((a,x)=>a+x.r.marks,0)/rs.length):'–',hi=rs.length?fmt(rs[0].r.marks):'–';
+ app.innerHTML='<header class="top"><button data-act="back">←</button><h1>'+esc(f.cls)+' · '+esc(f.subject)+'</h1><button data-act="editFolder">⚙</button></header><main class="wrap">'
+ +'<div class="chips"><span class="chip">+'+f.pc+' / −'+f.nc+'</span><span class="chip '+(keyed===f.nq?'ok':'warn')+'">key '+keyed+'/'+f.nq+'</span><span class="chip">students '+rs.length+'</span><span class="chip">avg '+avg+'</span><span class="chip">top '+hi+'</span></div>'
+ +'<div class="row"><button class="btn" data-act="scan">📷 Scan / upload sheets</button><button class="btn sec" data-act="key">🔑 Answer key</button></div>'
+ +'<div class="row"><button class="btn sec sm" data-act="analysis">📊 Question analysis</button><button class="btn sec sm" data-act="csv">⬇ Excel/CSV</button><button class="btn sec sm" data-act="printAll">🖨 Print results</button></div>'
+ +(keyed<f.nq?'<div class="card" style="background:#fef3c7">Answer key is incomplete – tap “Answer key”. Unset questions are not counted.</div>':'')
+ +(rs.length?'<div class="card" style="padding:0;overflow:auto"><table class="t"><tr><th>#</th><th>Roll</th><th>Name</th><th>Score</th><th>✔</th><th>✘</th></tr>'+rs.map(x=>'<tr class="click" data-act="openStudent" data-id="'+x.s.id+'"><td>'+x.rank+'</td><td>'+esc(x.s.roll||'–')+'</td><td>'+esc(x.s.name||'(no name)')+'</td><td><b>'+fmt(x.r.marks)+'</b>/'+fmt(x.r.max)+'</td><td>'+x.r.c+'</td><td>'+x.r.w+'</td></tr>').join('')+'</table></div>':'<div class="card mut">No sheets yet. Tap “Scan / upload sheets”.</div>')
+ +'</main>';
+}
+function render(){if(cur&&!fcur())cur=null;cur?renderFolder():renderHome();}
+Object.assign(acts,{
+ closeModal:()=>closeModal(),
+ newFolder:()=>folderForm(),
+ openFolder:d=>{cur=d.id;render();window.scrollTo(0,0);},
+ back:()=>{cur=null;render();},
+ editFolder:()=>folderForm(fcur()),
+ scan:()=>startScan({}),
+ key:()=>keyModal(),
+ analysis:()=>analysisModal(fcur()),
+ csv:()=>exportCSV(fcur()),
+ printAll:()=>printResults(fcur()),
+ openStudent:d=>studentModal(d.id),
+ backup:()=>backup()
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=acts[b.dataset.act];if(f)f(b.dataset,b,e);});
+
+(async function init(){
+ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+ try{const st=await DB.get('state');if(st){S=Object.assign({settings:{sens:45,dx:0,dy:0,skipAdjust:true}},st);S.settings=Object.assign({sens:45,dx:0,dy:0,skipAdjust:true},S.settings);}}
+ catch(e){toast('Browser storage unavailable – data will not be saved');}
+ render();
+})();
+</script>
+</body>
+</html>
